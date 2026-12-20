@@ -1,7 +1,7 @@
 {
   "ok": true,
   "stage": "weekly-column-extraction-v4-fast",
-  "fetchedAt": "2026-12-20T07:27:39.292Z",
+  "fetchedAt": "2026-12-20T13:58:44.805Z",
   "sourceUrl": "https://airrsv.net/lemonnoki/calendar",
   "startDate": "2026-12-20",
   "daysRequested": 4,
