@@ -38,9 +38,9 @@ function initMenuPresetPanel(){
   area.replaceChildren();
   for(const p of menuPresets){
     const button=document.createElement('button');button.type='button';button.className='menu-preset-button';button.dataset.presetId=p.id;button.setAttribute('aria-pressed','false');
-    const img=document.createElement('img');img.src=p.photo;img.alt='';img.loading='lazy';
+    const img=document.createElement('img');if(p.photo)img.src=p.photo;img.alt='';img.loading='lazy';
     const name=document.createElement('span');name.textContent=p.name;
-    button.append(img,name);button.addEventListener('click',()=>toggleMenuPreset(p.id));area.append(button);
+    if(p.photo)button.append(img);button.append(name);button.addEventListener('click',()=>toggleMenuPreset(p.id));area.append(button);
   }
   updateMenuPresetPanel();
 }
@@ -52,7 +52,7 @@ function updateMenuPresetPanel(){
   list.replaceChildren();
   for(const p of selected){
     const card=document.createElement('article');card.className='menu-preset-asset';
-    const img=document.createElement('img');img.src=p.photo;img.alt=p.name+'の過去投稿写真';img.loading='lazy';
+    const img=document.createElement('img');if(p.photo)img.src=p.photo;img.alt=p.name+'の過去投稿写真';img.loading='lazy';
     const details=document.createElement('div');
     const title=document.createElement('strong');title.textContent=p.name;
     const info=document.createElement('p');info.textContent=p.description;
@@ -60,6 +60,6 @@ function updateMenuPresetPanel(){
     const links=document.createElement('div');links.className='preset-links';
     const download=document.createElement('a');download.href=p.photo;download.download=p.id+'.jpg';download.textContent='写真を保存';
     const source=document.createElement('a');source.href=p.source;source.target='_blank';source.rel='noopener noreferrer';source.textContent='元投稿';
-    links.append(download,source);details.append(title,info,note,links);card.append(img,details);list.append(card);
+    if(p.photo)links.append(download);if(p.source)links.append(source);details.append(title,info,note,links);if(p.photo)card.append(img);card.append(details);list.append(card);
   }
 }

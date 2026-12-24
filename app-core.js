@@ -1,10 +1,10 @@
-const APP_VERSION='4.11.6';
+const APP_VERSION='4.11.7';
 const APP_BUILD_DATE='2026-12-24';
 const defaults={bread:{label:'パン・軽食',displayCount:6,items:[['サンド各種',1],['小倉トースト',1],['ハムチーズトースト',1]]},dessert:{label:'デザート',displayCount:6,items:[['プリンアラモード',1],['ベイクドチーズ',1],['ロールケーキ',1]]},ice:{label:'かき氷',displayCount:10,items:[['黒蜜きな粉',1],['ジンジャーココア',1],['クリームソーダ',1],['グリーンラッチー',1],['ピーチカスタード',1],['カフェオレ大福',1],['梅とうぐいす',1]]},other:{label:'その他',displayCount:6,items:[]}};
 let store=load();let activeCat='bread';let variant=0;let inputTimer;let activePostPlatform=localStorage.getItem('postConciergePlatform')==='instagram'?'instagram':'x';let emojiMode=loadPlatformEmojiMode(activePostPlatform);let availability=null;let selectedReserveDates=new Set();let reserveSelectionTouched=false;let reserveSelectionBase=null;let availabilityLoading=false;let weatherForecast=null;let weatherLoading=false;
 const $=id=>document.getElementById(id);
 function load(){try{const x=JSON.parse(localStorage.getItem('lemonMenuStore'));if(x)return x}catch(e){}return structuredClone(defaults)}
-function save(){localStorage.setItem('lemonMenuStore',JSON.stringify(store))}
+function save(){localStorage.setItem('lemonMenuStore',JSON.stringify(store));window.LemonSync?.changed(true)}
 function localIso(date=new Date()){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0'),d=String(date.getDate()).padStart(2,'0');return `${y}-${m}-${d}`}
 function addDays(iso,days){const [y,m,d]=iso.split('-').map(Number);const x=new Date(y,m-1,d+days);return localIso(x)}
 function formatDate(v,weekday=false){const [y,m,d]=v.split('-').map(Number);const date=new Date(y,m-1,d);return weekday?`${m}/${d}（${'日月火水木金土'[date.getDay()]}）`:`${m}/${d}`}

@@ -23,7 +23,7 @@ function readToneProfile(platform){
   return p;
 }
 function writeToneProfile(platform,next){
-  try{localStorage.setItem(STYLE_STORAGE+platform,JSON.stringify(next));styleProfiles[platform]=next;return true}catch{return false}
+  try{localStorage.setItem(STYLE_STORAGE+platform,JSON.stringify(next));styleProfiles[platform]=next;window.LemonSync?.changed();return true}catch{return false}
 }
 function toneTextBase(text){
   let s=String(text||'').trim().replace(/[\uFE0E\uFE0F]/gu,'');
