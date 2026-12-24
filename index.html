@@ -9,18 +9,18 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./assets/post-concierge-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/post-concierge-icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./assets/post-concierge-icon-512.png">
-<link rel="stylesheet" href="styles-base.css?v=4113">
-<link rel="stylesheet" href="styles-manage.css?v=4113">
-<link rel="stylesheet" href="styles-live.css?v=4113">
-<link rel="stylesheet" href="styles-simple.css?v=4113">
-<link rel="stylesheet" href="styles-check.css?v=4113">
-<link rel="stylesheet" href="styles-status-fix.css?v=4113">
+<link rel="stylesheet" href="styles-base.css?v=4114">
+<link rel="stylesheet" href="styles-manage.css?v=4114">
+<link rel="stylesheet" href="styles-live.css?v=4114">
+<link rel="stylesheet" href="styles-simple.css?v=4114">
+<link rel="stylesheet" href="styles-check.css?v=4114">
+<link rel="stylesheet" href="styles-status-fix.css?v=4114">
 </head>
 <body class="simple-mode">
 <main class="app">
 <section class="hero compact-hero">
   <div class="hero-brand" role="img" aria-label="レモン apps POST CONCIERGE ロゴ">
-    <span class="version-badge hero-version-chip" id="appVersion">v4.11.3</span>
+    <span class="version-badge hero-version-chip" id="appVersion">v4.11.4</span>
   </div>
 </section>
 
@@ -71,6 +71,11 @@
   <div class="card-title"><span class="step">2</span><span>メニュー</span></div>
   <p class="simple-instruction">投稿に載せるものをタップしてください。</p>
   <div id="menuArea"></div>
+  <details class="preset-menu-details" open>
+    <summary>写真・紹介文付きメニュー</summary>
+    <p class="note">選ぶだけで、過去の投稿写真と商品説明を使えます。提供日は必ずご確認ください。</p>
+    <div id="menuPresetArea" class="menu-preset-grid"></div>
+  </details>
   <details class="section-details" data-section="menu">
     <summary><span>詳細設定</span><small>限定メニュー・売り切れ情報・メニュー管理</small></summary>
     <div class="section-details-body">
@@ -140,13 +145,29 @@
 
   <label class="quick-label">絵文字</label>
   <div class="emoji-switch" id="emojiSwitch"><button class="emoji-btn active" data-emoji="auto">おまかせ</button><button class="emoji-btn" data-emoji="none">なし</button><button class="emoji-btn" data-emoji="few">少なめ</button><button class="emoji-btn" data-emoji="many">多め</button></div>
+  <details class="tone-settings">
+    <summary id="toneSummary">文体学習 ON｜X 0件</summary>
+    <div class="tone-settings-body">
+      <label class="radio-label"><input type="checkbox" id="toneToggle" checked> 文体を自動学習する</label>
+      <p id="toneMessage" role="status" aria-live="polite"></p>
+      <p class="note">学ぶのは挨拶・締め・絵文字・改行だけ。日付、メニュー、空き状況、数量、投稿全文は保存しません。この端末・ブラウザー内だけで学習します。</p>
+      <label class="small" for="toneImportText">SNSで修正した最終文（任意）</label>
+      <textarea id="toneImportText" rows="3" placeholder="投稿した文章を貼り付け" maxlength="15000"></textarea>
+      <div class="tone-controls"><button class="btn-secondary btn-small" type="button" id="toneImportButton">最終文から学習</button><button class="btn-secondary btn-small" type="button" id="toneReset">学習を初期化</button></div>
+    </div>
+  </details>
   <button class="btn-primary" id="generate">X用の文章を作り直す</button>
   <label class="post-editor-label" for="preview"><span>投稿文を編集</span><small>タップして直接修正できます</small></label>
   <textarea class="preview post-editor" id="preview" aria-describedby="charCount" spellcheck="true"></textarea>
   <div class="meta"><span class="char-counter" id="charCount" aria-live="polite">Xカウント 0 / 270（最大270）</span><span id="generatedAt"></span></div>
+  <section id="menuPresetAssets" class="menu-preset-assets" hidden>
+    <h3>投稿用写真・紹介文</h3>
+    <p class="note">写真は保存してSNSで添付してください。自動投稿はしません。</p>
+    <div id="menuPresetAssetList"></div>
+  </section>
   <div class="actions"><button class="btn-copy" id="copy">文章をコピー</button><button class="btn-x" id="openX">Xを開く</button></div>
 </section>
-<footer class="app-footer">レモン apps｜ポストコンシェルジュ <span id="appVersionFooter">v4.11.3</span></footer>
+<footer class="app-footer">レモン apps｜ポストコンシェルジュ <span id="appVersionFooter">v4.11.4</span></footer>
 </main>
 <div class="modal" id="modal"><section class="sheet"><div class="sheet-head"><h2>メニュー管理</h2><button class="close" id="closeModal">×</button></div><div class="tabs" id="tabs"></div><div class="helper">メニューをタップすると表示／非表示が切り替わります。長押しして移動すると並べ替え、左へスワイプすると削除ボタンが出ます。</div><div class="manage-controls"><div><label class="small">投稿画面に表示する数</label><input class="count" id="displayCount" type="number" min="1" max="30"></div></div><div class="add-row"><input id="newMenu" type="text" placeholder="新しいメニュー名"><button class="add-btn" id="addMenu">追加</button></div><div class="menu-list" id="menuList"></div></section></div>
 
@@ -179,14 +200,16 @@
   </div>
 </div>
 <script src="vendor/twitter-text-3.1.0.min.js?v=310"></script>
-<script src="app-core.js?v=4113"></script>
-<script src="app-weather.js?v=4113"></script>
-<script src="app-reserve.js?v=4113"></script>
-<script src="app-live.js?v=4113"></script>
-<script src="app-status-fix.js?v=4113"></script>
-<script src="app-x-post.js?v=4113"></script>
-<script src="app-ui.js?v=4113"></script>
-<script src="app-simple.js?v=4113"></script>
-<script src="app-check.js?v=4113"></script>
+<script src="app-core.js?v=4114"></script>
+<script src="app-weather.js?v=4114"></script>
+<script src="app-reserve.js?v=4114"></script>
+<script src="app-live.js?v=4114"></script>
+<script src="app-status-fix.js?v=4114"></script>
+<script src="app-menu-presets.js?v=4114"></script>
+<script src="app-style-learning.js?v=4114"></script>
+<script src="app-x-post.js?v=4114"></script>
+<script src="app-ui.js?v=4114"></script>
+<script src="app-simple.js?v=4114"></script>
+<script src="app-check.js?v=4114"></script>
 </body>
 </html>

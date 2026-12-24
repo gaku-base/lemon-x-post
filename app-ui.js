@@ -150,6 +150,7 @@ function updatePostPlatformUi(){
       :'Xはメニュー・空席・数量を優先した短いお知らせ。タグや定型文は水増ししません。';
   }
   document.querySelectorAll('[data-emoji]').forEach(button=>button.classList.toggle('active',button.dataset.emoji===emojiMode));
+  refreshTonePanel();
   if($('generate')){
     $('generate').textContent=instagram
       ?'Instagram用の文章を作り直す'
@@ -173,6 +174,7 @@ function setPostPlatform(platform){
     return;
   }
   if(postTextEdited)manualPostDrafts[activePostPlatform]=$('preview').value;
+  $('toneImportText').value='';
   activePostPlatform=next;
   emojiMode=loadPlatformEmojiMode(next);
   localStorage.setItem('postConciergePlatform',next);
@@ -248,8 +250,10 @@ $('preview').addEventListener('input',()=>{
   showEditedDraftState();
 });
 $('copy').onclick=async()=>{
+  const platform=activePostPlatform,finalText=currentPostText(),baseline=toneInputSnapshot(platform);
   try{
-    await navigator.clipboard.writeText(currentPostText());
+    await navigator.clipboard.writeText(finalText);
+    showToneLearningResult(platform,learnToneFromFinal(platform,finalText,baseline));
     const button=$('copy');
     const old=button.textContent;
     button.textContent='コピーしました';
@@ -263,7 +267,9 @@ $('openX').onclick=()=>{
     window.open('https://www.instagram.com/','_blank','noopener');
     return;
   }
-  window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(currentPostText()),'_blank');
+  const platform=activePostPlatform,text=currentPostText(),baseline=toneInputSnapshot(platform);
+  const opened=window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(text),'_blank');
+  if(opened)showToneLearningResult(platform,learnToneFromFinal(platform,text,baseline,'intent'));
 };
 
 const today=localIso();
@@ -271,10 +277,12 @@ $('postDate').value=today;
 $('menuDate').value=today;
 renderVersion();
 renderMenus();
+initMenuPresetPanel();
 syncDateShortcuts();
 renderMenuDateStatus();
 updateWeatherDisplay();
 updatePostPlatformUi();
+initTonePanel();
 generatePost();
 initLiveRefreshSettings();
 loadAvailability(false);

@@ -127,3 +127,29 @@
 .instagram-post-mode .post-editor{
   min-height:410px;
 }
+
+/* v4.11.4 local style settings */
+.tone-settings{border:1px solid var(--line);border-radius:12px;background:#fffdf8;margin:0 0 12px;overflow:hidden}
+.tone-settings summary{padding:9px 12px;font-size:13px;font-weight:850;cursor:pointer;color:#526c4d}
+.tone-settings-body{display:grid;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.tone-settings-body p{font-size:12px;line-height:1.55;margin:0}
+.tone-settings-body textarea{font-size:14px;min-height:70px}
+.tone-controls{display:flex;gap:7px;flex-wrap:wrap}
+.tone-controls button{flex:1;min-width:110px;font-size:12px}
+
+.preset-menu-details{margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:13px;background:#fffdf8}
+.preset-menu-details summary{font-size:13px;font-weight:850;color:#526c4d;cursor:pointer}
+.menu-preset-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.menu-preset-button{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:5px;font-size:11px;color:#625344;line-height:1.25;overflow:hidden;min-width:0}
+.menu-preset-button img{width:100%;aspect-ratio:1.2;object-fit:contain;border-radius:6px;background:#f7f1e6}
+.menu-preset-button.active{background:#fff0b7;border-color:#d5b140;box-shadow:0 0 0 1px #d5b140}
+.menu-preset-assets{border:1px solid var(--line);border-radius:12px;margin-top:12px;padding:10px;background:#fffdf8}
+.menu-preset-assets[hidden]{display:none!important}
+.menu-preset-assets h3{font-size:14px;margin:0}
+.menu-preset-asset{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;margin-top:12px;border-top:1px solid var(--line);padding-top:10px;align-items:start}
+.menu-preset-asset>img{width:96px;max-height:140px;object-fit:contain;border-radius:8px;background:#f6f0e5}
+.menu-preset-asset strong,.menu-preset-asset p{font-size:13px;line-height:1.55;margin:0 0 5px}
+.menu-preset-asset small{font-size:11px;color:#75665c;line-height:1.4}
+.preset-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:7px}
+.preset-links a{color:#47684b;font-weight:800;font-size:12px}
+@media(max-width:520px){.menu-preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.menu-preset-button{flex-direction:row;text-align:left}.menu-preset-button img{width:48px;flex:none}}
