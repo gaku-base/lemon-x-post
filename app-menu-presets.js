@@ -38,9 +38,8 @@ function initMenuPresetPanel(){
   area.replaceChildren();
   for(const p of menuPresets){
     const button=document.createElement('button');button.type='button';button.className='menu-preset-button';button.dataset.presetId=p.id;button.setAttribute('aria-pressed','false');
-    const img=document.createElement('img');if(p.photo)img.src=p.photo;img.alt='';img.loading='lazy';
     const name=document.createElement('span');name.textContent=p.name;
-    if(p.photo)button.append(img);button.append(name);button.addEventListener('click',()=>toggleMenuPreset(p.id));area.append(button);
+    button.append(name);button.addEventListener('click',()=>toggleMenuPreset(p.id));area.append(button);
   }
   updateMenuPresetPanel();
 }

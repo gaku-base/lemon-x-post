@@ -139,10 +139,12 @@
 
 .preset-menu-details{margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:13px;background:#fffdf8}
 .preset-menu-details summary{font-size:13px;font-weight:850;color:#526c4d;cursor:pointer}
-.menu-preset-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
-.menu-preset-button{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:5px;font-size:11px;color:#625344;line-height:1.25;overflow:hidden;min-width:0}
-.menu-preset-button img{width:100%;aspect-ratio:1.2;object-fit:contain;border-radius:6px;background:#f7f1e6}
-.menu-preset-button.active{background:#fff0b7;border-color:#d5b140;box-shadow:0 0 0 1px #d5b140}
+.menu-preset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}
+.menu-preset-button{display:flex;align-items:center;gap:9px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;color:#625344;line-height:1.4;min-height:44px;min-width:0;overflow-wrap:anywhere;cursor:pointer}
+.menu-preset-button::before{content:"";flex:0 0 16px;width:16px;height:16px;box-sizing:border-box;border:1.5px solid #a59a86;border-radius:4px;background:#fff}
+.menu-preset-button.active::before{content:"✓";background:#526c4d;border-color:#526c4d;color:#fff;font-size:12px;text-align:center;line-height:13px;font-weight:900}
+.menu-preset-button.active{background:#fff0b7;color:#433d27;border-color:#d5b140;box-shadow:0 0 0 1px #d5b140}
+.menu-preset-button:focus-visible{outline:2px solid #526c4d;outline-offset:2px}
 .menu-preset-assets{border:1px solid var(--line);border-radius:12px;margin-top:12px;padding:10px;background:#fffdf8}
 .menu-preset-assets[hidden]{display:none!important}
 .menu-preset-assets h3{font-size:14px;margin:0}
@@ -152,4 +154,4 @@
 .menu-preset-asset small{font-size:11px;color:#75665c;line-height:1.4}
 .preset-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:7px}
 .preset-links a{color:#47684b;font-weight:800;font-size:12px}
-@media(max-width:520px){.menu-preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.menu-preset-button{flex-direction:row;text-align:left}.menu-preset-button img{width:48px;flex:none}}
+@media(max-width:520px){.menu-preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.menu-preset-button{padding:8px;gap:7px}}
