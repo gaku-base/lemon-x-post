@@ -1,6 +1,26 @@
 /* X・Instagram別の投稿文生成。X公式 weightedLength は最大270（安全余白10）。 */
 const POST_X_TARGET_MAX=250;
 const POST_X_HARD_MAX=270;
+// A new wording is chosen only by the explicit regenerate button.
+// Refreshing reservations or weather and switching tabs do not change the choice.
+const postWordingVariant={x:0,instagram:0};
+function advancePostWording(platform){postWordingVariant[platform]=(postWordingVariant[platform]+1)%3;}
+function wording(platform,choices){return choices[postWordingVariant[platform]%choices.length];}
+function wordingNote(platform){return '別案 '+(postWordingVariant[platform]+1)+'/3';}
+function naturalHolidayIntro(ctx,platform){
+  const intro=buildHolidayIntroduction(ctx);
+  if(intro.length<2)return intro;
+  const tail=intro[1];
+  if(tail==='次回営業日は改めてご案内いたします。'){
+    return [intro[0],wording(platform,[tail,'次回の営業日は、改めてお知らせします。','営業日が決まりましたら、ご案内いたします。'])];
+  }
+  return [intro[0],wording(platform,[tail,tail.replace(/のメニューです。$/,'のメニューをご案内します。'),tail.replace(/のメニューです。$/,'のご用意予定です。')])];
+}
+function targetReservationLines(ctx){
+  const targetDate=formatDate(ctx.effectiveMenuDate,true);
+  return buildReservationLines().map(line=>line.startsWith(targetDate+'は')?'当日は'+line.slice(targetDate.length+1):line.startsWith(targetDate+'の')?'当日の'+line.slice(targetDate.length+1):line);
+}
+
 
 function xPostWeightedLength(text){
   return window.twitterText.parseTweet(String(text||'')).weightedLength;
@@ -100,18 +120,19 @@ function compactLearnedReservation(text){
   return [compactReservationForX(first),...rest].join('\n');
 }
 function learnedXPostParts(ctx,groups,limited,reservationLines){
-  const date=formatDate(ctx.holidayMode?ctx.postDate:ctx.effectiveMenuDate,true);
-  const intro=buildHolidayIntroduction(ctx);
+  const rawDate=formatDate(ctx.holidayMode?ctx.postDate:ctx.effectiveMenuDate,true);
+  const date=wording('x',[rawDate,rawDate+'のお知らせ','【'+rawDate+'のご案内】']);
+  const intro=naturalHolidayIntro(ctx,'x');
   const label=menuTargetLabel(ctx);
   const unknown=!hasKnownMenuDate(ctx);
   const menu=unknown||!groups.length?'':groups.map(g=>g.key==='ice'?'かき氷（'+g.items.join('、')+'）':g.items.join('、')).join('、');
-  const menuLine=menu?((label==='本日'?'本日の':label==='明日'?'明日の':'')+'ご用意予定'+styleEmoji('❣️','key','xMenu')+'\n'+menu):'';
+  const menuLine=menu?((label==='本日'?'本日の':label==='明日'?'明日の':'') + wording('x',['ご用意予定','ご用意予定のメニュー','メニューのご用意予定'])+styleEmoji('❣️','key','xMenu')+'\n'+menu):'';
   const description=unknown?'':selectedMenuPresets().map(p=>p.short).join('\n');
   const quantity=limited; // User-entered facts must not be cropped or reworded.
   const compact=reservationLines.map(compactLearnedReservation);
   const brief=compact.map(line=>line.split('\n')[0]);
   const weather=learnedWeatherLine(ctx,true);
-  const closing=ctx.holidayMode?'':learnedClosingLine('x','よろしくお願いします',styleEmoji('🍋','normal','closing'),true);
+  const closing=ctx.holidayMode?'':learnedClosingLine('x',wording('x',['よろしくお願いします','ご来店お待ちしております','よろしくお願いいたします']),styleEmoji('🍋','normal','closing'),true);
   const variants=[
     {parts:[date,...intro,menuLine,quantity,compact.join('\n'),description,weather,closing],shortened:false},
     {parts:[date,...intro,menuLine,quantity,compact.join('\n'),weather,closing],shortened:false},
@@ -130,13 +151,13 @@ function learnedXPostParts(ctx,groups,limited,reservationLines){
 function generateXPost(options={}){
   if(postTextEdited&&options?.force!==true)return;
   const ctx=getPostContext();
-  const result=learnedXPostParts(ctx,shopMenuGroups(),$('limitedInfo').value.trim(),buildReservationLines());
+  const result=learnedXPostParts(ctx,shopMenuGroups(),$('limitedInfo').value.trim(),targetReservationLines(ctx));
   $('preview').value=result.text;
   recordGeneratedTone('x',result.text);
   postTextEdited=false;
   updateXPostCharacterCount();
   const time=new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
-  $('generatedAt').textContent=`更新 ${time}／X用${result.needsEdit?'・長いため短く編集して下さい':result.slotsOmitted?'・空き時間の詳細を省略':''}`;
+  $('generatedAt').textContent=`更新 ${time}／X用・${wordingNote('x')}${result.needsEdit?'・長いため短く編集して下さい':result.slotsOmitted?'・空き時間の詳細を省略':''}`;
 }
 function instagramHashtags(groups){
   const tags=['#和洋喫茶レモンの木','#喫茶店','#津市'];
@@ -152,7 +173,7 @@ function instagramMenuSections(groups,ctx){
     const heading=[styleEmoji(g.emoji,'key',g.key),g.title].filter(Boolean).join(' ');
     return heading+'\n'+g.items.map(name=>{const p=presetForName(name);return '・'+name+(p?'\n　'+p.description:'')}).join('\n');
   });
-  return 'ご用意予定のメニューです。\n\n'+blocks.join('\n\n');
+  return wording('instagram',['ご用意予定のメニューです。','こちらのメニューをご用意予定です。','ご用意を予定しているメニューはこちらです。'])+'\n\n'+blocks.join('\n\n');
 }
 function generateInstagramPost(options={}){
   if(postTextEdited&&options?.force!==true)return;
@@ -160,19 +181,18 @@ function generateInstagramPost(options={}){
   const groups=shopMenuGroups();
   const date=formatDate(ctx.holidayMode?ctx.postDate:ctx.effectiveMenuDate,true);
   const opening='';
-  const holidayIntro=buildHolidayIntroduction(ctx);
+  const holidayIntro=naturalHolidayIntro(ctx,'instagram');
   const season=learnedWeatherLine(ctx,false);
-  const targetDate=formatDate(ctx.effectiveMenuDate,true);
-  const reservation=buildReservationLines().map(line=>line.startsWith(targetDate+'は')?'当日は'+line.slice(targetDate.length+1):line.startsWith(targetDate+'の')?'当日の'+line.slice(targetDate.length+1):line);
+  const reservation=targetReservationLines(ctx);
   const limited=$('limitedInfo').value.trim();
   const menu=instagramMenuSections(groups,ctx);
   const reservationHeading=styleEmoji('📞','key','reserveHeading')+' ご予約状況';
   const note=styleEmoji('👉','key','reserveNote')+'ご予約方法や営業日はホームページ・LINEをご参考下さいね。';
-  const closing=ctx.holidayMode?(ctx.nextBusiness?'次回のご利用をお待ちしております。':''):
-    'おひとり様でも、ご家族やお友達とでも。\nゆっくり喫茶時間をお楽しみ下さいませ'+styleEmoji('☕️','key','visit')+'\n'+learnedClosingLine('instagram','ご利用をお待ちしております',styleEmoji('🍋','key','closing'),false);
+  const closing=ctx.holidayMode?(ctx.nextBusiness?wording('instagram',['次回のご利用をお待ちしております。','次回営業日もご利用お待ちしております。','またのご来店をお待ちしております。']):''):
+    wording('instagram',['おひとり様でも、ご家族やお友達とでも。','お友達とのおしゃべりにも、ちょっとひと息にも。','おひとり様時間にも、ご家族と過ごすひとときにも。'])+'\nゆっくり喫茶時間をお楽しみ下さいませ'+styleEmoji('☕️','key','visit')+'\n'+learnedClosingLine('instagram',wording('instagram',['ご利用をお待ちしております','皆様のご利用をお待ちしております','ご来店お待ちしております']),styleEmoji('🍋','key','closing'),false);
   const parts=[
     learnedGreetingLine(),
-    (ctx.holidayMode?'':('【'+date+'のお知らせ】')),
+    (ctx.holidayMode?'':wording('instagram',['【'+date+'のお知らせ】','【'+date+'のご案内】',date+'のお知らせ'])),
     ...holidayIntro,
     season,
     opening,
@@ -189,7 +209,7 @@ function generateInstagramPost(options={}){
   postTextEdited=false;
   updateInstagramCharacterCount();
   const time=new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
-  $('generatedAt').textContent=`更新 ${time}／Instagram用`;
+  $('generatedAt').textContent=`更新 ${time}／Instagram用・${wordingNote('instagram')}`;
 }
 
 function updateInstagramCharacterCount(){

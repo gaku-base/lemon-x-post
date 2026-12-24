@@ -39,7 +39,7 @@ function readToneEmoji(line){
 }
 function toneRole(line){
   const b=toneTextBase(line);
-  if(/^(?:(本日|明日|\d+\/\d+（[日月火水木金土]）)の)?ご用意予定$/.test(b))return 'xMenu';
+  if(/^(?:(本日|明日|\d+\/\d+（[日月火水木金土]）)の)?(?:ご用意予定|ご用意予定のメニュー|メニューのご用意予定)$/.test(b))return 'xMenu';
   const fixed={'パンメニュー':'bread','デザート':'dessert','かき氷':'ice','その他・限定メニュー':'other','ご予約状況':'reserveHeading','ご予約方法や営業日はホームページ・LINEをご参考下さいね':'reserveNote','ゆっくり喫茶時間をお楽しみ下さいませ':'visit'};
   if(fixed[b])return fixed[b];
   if(/^((今日|明日|日中|\d+\/\d+（[日月火水木金土]）)は)?雨の予報ですね(?:お足元にお気を付け下さいね)?$/.test(b))return 'weatherRain';

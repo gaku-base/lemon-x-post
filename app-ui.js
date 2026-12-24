@@ -146,8 +146,8 @@ function updatePostPlatformUi(){
 
   if($('platformDescription')){
     $('platformDescription').textContent=instagram
-      ?'Instagramは季節の挨拶・メニュー分類・ご予約案内・タグ5個でまとめます。'
-      :'Xはメニュー・空席・数量を優先した短いお知らせ。タグや定型文は水増ししません。';
+      ?'Instagramは季節の挨拶・メニュー分類・ご予約案内・タグ5個。作り直すと別の言い回しに切り替わります。'
+      :'Xはメニュー・空席・数量を優先した短いお知らせ。作り直すと別の言い回しに切り替わります。';
   }
   document.querySelectorAll('[data-emoji]').forEach(button=>button.classList.toggle('active',button.dataset.emoji===emojiMode));
   refreshTonePanel();
@@ -213,6 +213,7 @@ document.querySelectorAll('input[name="todayTime"]').forEach(radio=>radio.addEve
 $('generate').onclick=()=>{
   if(postTextEdited&&!window.confirm('手動編集した文章を置き換えて作り直しますか？'))return;
   manualPostDrafts[activePostPlatform]=null;
+  advancePostWording(activePostPlatform);
   variant++;
   generatePost({force:true});
 };
