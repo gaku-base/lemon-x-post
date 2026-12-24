@@ -146,9 +146,10 @@ function updatePostPlatformUi(){
 
   if($('platformDescription')){
     $('platformDescription').textContent=instagram
-      ?'Instagram向けに、メニュー・予約状況・案内を読みやすい長文でまとめます。'
-      :'X向けに220〜250カウントを目安として自動調整します。';
+      ?'Instagramは季節の挨拶・メニュー分類・ご予約案内・タグ5個でまとめます。'
+      :'Xはメニュー・空席・数量を優先した短いお知らせ。タグや定型文は水増ししません。';
   }
+  document.querySelectorAll('[data-emoji]').forEach(button=>button.classList.toggle('active',button.dataset.emoji===emojiMode));
   if($('generate')){
     $('generate').textContent=instagram
       ?'Instagram用の文章を作り直す'
@@ -173,6 +174,7 @@ function setPostPlatform(platform){
   }
   if(postTextEdited)manualPostDrafts[activePostPlatform]=$('preview').value;
   activePostPlatform=next;
+  emojiMode=loadPlatformEmojiMode(next);
   localStorage.setItem('postConciergePlatform',next);
   postTextEdited=false;
   updatePostPlatformUi();
@@ -193,6 +195,7 @@ document.querySelectorAll('[data-platform]').forEach(button=>{
 
 document.querySelectorAll('[data-emoji]').forEach(button=>button.onclick=()=>{
   emojiMode=button.dataset.emoji;
+  localStorage.setItem('postConciergeEmoji:'+activePostPlatform,emojiMode);
   document.querySelectorAll('[data-emoji]').forEach(item=>item.classList.toggle('active',item===button));
   generatePost();
 });
