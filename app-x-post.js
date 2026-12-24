@@ -128,7 +128,7 @@ function learnedWeatherLine(ctx,forX){
 function presetWording(p,platform){
   if(!p)return '';
   const short=platform==='x';
-  return wording(platform,[short?p.short:p.description,...(short?p.shortAlternatives||[]:p.descriptionAlternatives||[])]);
+  return wording(platform,[short?(p.short||p.description):(p.description||p.short),...(short?p.shortAlternatives||[]:p.descriptionAlternatives||[])]);
 }
 function compactLearnedReservation(text){
   const [first,...rest]=String(text||'').split('\n');
@@ -151,10 +151,15 @@ function learnedXPostParts(ctx,groups,limited,reservationLines){
   const variants=[
     {parts:[date,...intro,menuLine,quantity,compact.join('\n'),description,weather,closing],shortened:false},
     {parts:[date,...intro,menuLine,quantity,compact.join('\n'),description,weather],shortened:true},
+    ...(description?[
+      {parts:[date,...intro,menuLine,description,quantity,compact.join('\n')],shortened:true},
+      {parts:[date,...intro,menuLine,description,quantity,brief.join('\n')],shortened:true,slotsOmitted:brief.some((line,i)=>line!==compact[i])}
+    ]:[
     {parts:[date,...intro,menuLine,quantity,compact.join('\n'),weather,closing],shortened:false},
     {parts:[date,...intro,menuLine,quantity,compact.join('\n'),weather],shortened:true},
     {parts:[date,...intro,menuLine,quantity,compact.join('\n')],shortened:true},
     {parts:[date,...intro,menuLine,quantity,brief.join('\n')],shortened:true,slotsOmitted:brief.some((line,i)=>line!==compact[i])}
+    ])
   ];
   for(const item of variants){
     const text=applyToneSpacing('x',joinPostParts(item.parts));
@@ -173,7 +178,7 @@ function generateXPost(options={}){
   postTextEdited=false;
   updateXPostCharacterCount();
   const time=new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
-  $('generatedAt').textContent=`更新 ${time}／X用・${wordingNote('x')}${result.needsEdit?'・長いため短く編集して下さい':result.slotsOmitted?'・空き時間の詳細を省略':''}`;
+  $('generatedAt').textContent=`更新 ${time}／X用・${wordingNote('x')}${result.needsEdit?'・説明・予約等を残しています。短く編集して下さい':result.slotsOmitted?'・空き時間の詳細を省略':''}`;
 }
 function instagramHashtags(groups){
   const tags=['#和洋喫茶レモンの木','#喫茶店','#津市'];
@@ -188,7 +193,7 @@ function instagramMenuSections(groups,ctx){
   const blocks=groups.map(g=>{
     const titles={bread:['パンメニュー','パン・軽食','パンのメニュー'],dessert:['デザート','喫茶のデザート','デザートメニュー'],ice:['かき氷','かき氷メニュー','かき氷のご案内'],other:['その他・限定メニュー','その他のご案内','その他のメニュー']};
     const heading=[styleEmoji(g.emoji,'key',g.key),wording('instagram',titles[g.key]||[g.title])].filter(Boolean).join(' ');
-    return heading+'\n'+g.items.map(name=>{const p=presetForName(name);return '・'+name+(p?'\n　'+presetWording(p,'instagram'):'')}).join('\n');
+    return heading+'\n'+g.items.map(name=>{const p=presetForName(name);return '・'+name+(p&&hasSelectedIntro(name)?'\n　'+presetWording(p,'instagram'):'')}).join('\n');
   });
   return wording('instagram',['ご用意予定のメニューです。','こちらのメニューをご用意予定です。','ご用意を予定しているメニューはこちらです。'])+'\n\n'+blocks.join('\n\n');
 }

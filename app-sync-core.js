@@ -58,7 +58,7 @@ function validate(s,defaults){
   if(!only(s,['schema','menus','assets','tone'])||s.schema!==1||!only(s.menus,cats)||!obj(s.assets)||!only(s.tone,['x','instagram']))throw Error('同期データ形式が不正です');
   for(const cat of cats){const v=s.menus[cat];if(!only(v,['displayCount','items','order'])||!obj(v.items)||!Array.isArray(v.order)||!v.order.every(k=>typeof k==='string')||Object.values(v.items).some(item=>!only(item,['name','enabled'])))throw Error('メニューの形式が不正です');}
   restoreMenus(s.menus,defaults);
-  if(Object.keys(s.assets).length>500)throw Error('登録画像・紹介文の件数が上限を超えています');
+  if(Object.keys(s.assets).length>500)throw Error('登録紹介文の件数が上限を超えています');
   for(const [id,v] of Object.entries(s.assets)){
     if(!only(v,['cat','name','short','description','photoId'])||!cats.includes(v.cat)||typeof v.name!=='string'||id!==encoded(v.cat)+'/'+encoded(v.name)||v.name.length>120)throw Error('紹介文キーが不正です');
     if(typeof v.short!=='string'||typeof v.description!=='string'||v.short.length>200||v.description.length>1200||typeof v.photoId!=='string'||!(/^$|^[0-9a-f]{64}$/.test(v.photoId)))throw Error('紹介データが不正です');
