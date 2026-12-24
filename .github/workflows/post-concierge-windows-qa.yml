@@ -1,0 +1,205 @@
+name: Post Concierge Windows 検証
+on:
+  workflow_dispatch:
+    inputs:
+      expected_version:
+        description: "公開ページで確認するバージョン"
+        required: true
+        default: "4.11.2"
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: post-concierge-windows-qa
+  cancel-in-progress: false
+jobs:
+  windows-browser:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    env:
+      EXPECTED_VERSION: ${{ inputs.expected_version }}
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    steps:
+      - name: Windows OS and Chrome
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, OSArchitecture
+          python --version
+      - name: Install test-only browser driver
+        shell: pwsh
+        run: python -m pip install --no-cache-dir playwright==1.62.0
+      - name: Published app regression without posting
+        shell: pwsh
+        run: |
+          @'
+          import asyncio, datetime as dt, json, os, platform, re
+          from playwright.async_api import async_playwright
+
+          BASE=dt.date(2026,12,24)
+          DATES=[str(BASE+dt.timedelta(days=i)) for i in range(14)]
+          # Synthetic aggregate reservations, no personal information; all network outside
+          # localhost is intercepted, so no posting, actual booking or GitHub Actions.
+          def fixture(fetched='2026-12-24T02:34:00Z',closed=()):
+              days=[]
+              for i,date in enumerate(DATES):
+                  slots=[] if i in closed else [
+                      {'start':'11:00','end':'12:15','durationMinutes':75,'remaining':2,'full':False,'clickable':True},
+                      {'start':'13:30','end':'14:45','durationMinutes':75,'remaining':5,'full':False,'clickable':True},
+                  ]
+                  days.append({'date':date,'status':{'code':'noSlots' if i in closed else 'available','label':'定休日' if i in closed else '空きあり'},'slots':slots,'availableSlots':slots})
+              return {'ok':True,'fetchedAt':fetched,'days':days,'daysRequested':14}
+          WEATHER={'daily':{'time':DATES,'weather_code':[61,0,3]+[1]*11,'temperature_2m_max':[15,22,21]+[20]*11,'temperature_2m_min':[8]*14,'precipitation_probability_max':[70,0,10]+[0]*11}}
+          async def main():
+              assert platform.system()=='Windows', platform.platform()
+              print('Windows VM:',platform.platform(),flush=True)
+              url='https://gaku-base.github.io/lemon-x-post/'
+              expected=os.environ.get('EXPECTED_VERSION','4.11.2')
+              worker={'value':fixture(),'fail':False}
+              saved={'value':fixture('2026-12-24T02:07:59Z'),'fail':False}
+              slow={'delay':0,'requests':0}
+              blocked=[]
+              passed=[]
+              def ok(name):passed.append(name);print('PASS',name,flush=True)
+              async with async_playwright() as p:
+                  browser=await p.chromium.launch(channel='chrome',headless=True)
+                  desktop=True
+                  ctx=await browser.new_context(viewport={'width':1440,'height':900} if desktop else {'width':390,'height':844},is_mobile=not desktop,has_touch=not desktop,device_scale_factor=1 if desktop else 2,timezone_id='Asia/Tokyo')
+                  async def route(r):
+                      u=r.request.url
+                      if u.startswith(url+'data/availability.json'):
+                          await r.fulfill(status=503 if saved['fail'] else 200,json=saved['value']);return
+                      if u.startswith(url):
+                          if r.request.method=='GET':
+                              await r.continue_();return
+                          blocked.append(u);await r.abort();return
+                      if u.startswith('https://api.open-meteo.com/'):
+                          slow['requests']+=1
+                          delay=slow['delay'];slow['delay']=0
+                          if delay:await asyncio.sleep(delay)
+                          await r.fulfill(json=WEATHER,headers={'Access-Control-Allow-Origin':'*'});return
+                      if 'workers.dev/health' in u:
+                          await r.fulfill(json={'ok':True,'version':'1.3.1'},headers={'Access-Control-Allow-Origin':'*'});return
+                      if 'workers.dev/availability' in u:
+                          await r.fulfill(status=503 if worker['fail'] else 200,json=worker['value'],headers={'Access-Control-Allow-Origin':'*'});return
+                      blocked.append(u)
+                      await r.abort()
+                  await ctx.route('**/*',route)
+                  page=await ctx.new_page()
+                  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+                  await page.clock.set_fixed_time(dt.datetime(2026,12,24,2,34,tzinfo=dt.timezone.utc))
+                  await page.goto(url+'?v='+expected.replace('.',''))
+                  await page.locator('#reserveMessage').get_by_text('エアリザーブを直接取得しました。',exact=False).wait_for(timeout=10000)
+                  await page.wait_for_function("document.querySelector('#weatherTitle').textContent.includes('12/24')")
+                  assert expected in await page.locator('#appVersionFooter').inner_text()
+                  assert await page.locator('#reserveList input:checked').count()==1
+                  ok('起動／自動直接取得／初期日付選択')
+                  async def choose_day(offset):
+                      await page.locator(f'[data-offset="{offset}"]').click()
+                  async def preview():return await page.locator('#preview').input_value()
+                  async def weather_title(date):
+                      await page.wait_for_function("(date)=>document.querySelector('#weatherTitle').textContent.includes(date)",arg=date)
+                  await page.locator('#instagramPostTab').click()
+                  await page.get_by_text('プリンアラモード',exact=True).click()
+                  await weather_title('12/24')
+                  t=await preview();assert '本日も営業' in t and '本日は' in t and '雨' in t,t
+                  ok('当日のInstagram日付・メニュー・天気')
+                  await choose_day(1);await weather_title('12/25')
+                  t=await preview(); assert '明日も営業' in t and '明日は\nプリンアラモード' in t and '雨の予報' not in t and '本日は' not in t and '今日は' not in t,t
+                  assert '快晴' in await page.locator('#weatherDetail').inner_text()
+                  ok('翌日Instagramのメニューと天気が翌日になる')
+                  await choose_day(2); await weather_title('12/26')
+                  t=await preview();assert '12/26（土）も営業' in t and '12/26（土）は\nプリンアラモード' in t and '今日は' not in t,t
+                  ok('明後日以降の日付表現')
+                  await page.locator('#xPostTab').click()
+                  t=await preview();assert '12/26' in t and '今日は' not in t,t
+                  count=int(re.search(r'Xカウント (\d+)',await page.locator('#charCount').inner_text()).group(1));assert count<=270
+                  ok('Xの日付表現と270カウント制限')
+                  # Request A waits, B completes first; stale A must never override B.
+                  slow['delay']=0.8
+                  await choose_day(1); await choose_day(0)
+                  await weather_title('12/24'); await asyncio.sleep(1.0)
+                  assert '12/24' in await page.locator('#weatherTitle').inner_text()
+                  assert '雨' in await page.locator('#weatherDetail').inner_text()
+                  ok('日付連続変更時の旧天気応答排除')
+                  # Per-platform drafts, including empty drafts, should survive tab switches.
+                  await page.locator('#preview').fill('X専用 手動下書き')
+                  await page.locator('#instagramPostTab').click()
+                  assert 'X専用' not in await preview()
+                  await page.locator('#preview').fill('Instagram専用 手動下書き')
+                  await page.locator('#xPostTab').click();assert await preview()=='X専用 手動下書き'
+                  await page.locator('#instagramPostTab').click();assert await preview()=='Instagram専用 手動下書き'
+                  assert '手動編集中' in await page.locator('#generatedAt').inner_text()
+                  ok('X・Instagram別々の手動下書きの復元')
+                  await page.locator('#xPostTab').click()
+                  await page.locator('#preview').fill('')
+                  await page.locator('#instagramPostTab').click();await page.locator('#xPostTab').click()
+                  assert await preview()=='' and await page.locator('#copy').is_disabled()
+                  ok('空の手動下書きも保持')
+                  # Explicit regeneration must confirm and only clear active platform's draft.
+                  page.once('dialog',lambda dialog:dialog.dismiss())
+                  await page.locator('#generate').click();assert await preview()==''
+                  page.once('dialog',lambda dialog:dialog.accept())
+                  await page.locator('#generate').click();assert (await preview()).strip()
+                  await page.locator('#instagramPostTab').click();assert await preview()=='Instagram専用 手動下書き'
+                  ok('作り直しの取消・確認と別タブ保持')
+                  # preserve multi-selection across direct refresh, including explicit empty.
+                  await page.locator('#xPostTab').click()
+                  await page.locator(f'[data-reserve-date="{DATES[1]}"]').check()
+                  await page.locator(f'[data-reserve-date="{DATES[2]}"]').check()
+                  async def chosen():
+                      return await page.locator('#reserveList input:checked').evaluate_all('(els)=>els.map(e=>e.dataset.reserveDate)')
+                  assert await chosen()==DATES[:3],await chosen()
+                  await page.locator('#refreshLiveAvailability').click()
+                  await page.locator('#refreshLiveAvailability').wait_for(state='visible')
+                  await page.wait_for_function("!document.querySelector('#refreshLiveAvailability').disabled")
+                  assert await chosen()==DATES[:3],await chosen()
+                  ok('手動予約更新で複数選択を保持')
+                  # mark second as noSlots; must prune only that row.
+                  worker['value']=fixture('2026-12-24T02:35:00Z',closed=(1,))
+                  await page.locator('#refreshLiveAvailability').click();await page.wait_for_function("!document.querySelector('#refreshLiveAvailability').disabled")
+                  assert await chosen()==[DATES[0],DATES[2]],await chosen()
+                  assert await page.locator(f'[data-reserve-date="{DATES[1]}"]').is_disabled()
+                  ok('予約不可になった日だけを解除')
+                  # Saved older data should not replace new worker data.
+                  await page.locator('details[data-section="reserve"] > summary').click()
+                  await page.locator('#reloadAvailability').click()
+                  await page.wait_for_function("!document.querySelector('#reserveBadge').textContent.includes('取得中')")
+                  assert await chosen()==[DATES[0],DATES[2]],await chosen()
+                  assert await page.locator(f'[data-reserve-date="{DATES[1]}"]').is_disabled()
+                  ok('古い保存データで新しい予約状態を上書きしない')
+                  await page.locator(f'[data-reserve-date="{DATES[0]}"]').uncheck()
+                  await page.locator(f'[data-reserve-date="{DATES[2]}"]').uncheck()
+                  await page.locator('#refreshLiveAvailability').click();await page.wait_for_function("!document.querySelector('#refreshLiveAvailability').disabled")
+                  assert not await chosen(),await chosen()
+                  ok('意図的選択なしを更新後も保持')
+                  # Direct error keeps previous valid data/selection.
+                  await page.locator(f'[data-reserve-date="{DATES[2]}"]').check()
+                  worker['fail']=True
+                  await page.locator('#refreshLiveAvailability').click();await page.wait_for_function("!document.querySelector('#refreshLiveAvailability').disabled")
+                  assert await chosen()==[DATES[2]],await chosen()
+                  worker['fail']=False
+                  ok('直接取得障害時に選択保持')
+                  # Auto path uses same action. Actually invoke timer with fixed clock/reason,
+                  # no external work because network is mocked.
+                  await page.evaluate("refreshLiveAvailability({reason:'auto'})")
+                  assert await chosen()==[DATES[2]],await chosen()
+                  ok('自動更新経路で選択保持')
+                  # Change target intentionally: default new date is selected.
+                  await choose_day(2)
+                  assert await chosen()==[DATES[2]],await chosen()
+                  # Closed target day -> next opening, not closed day menu, no auto weather.
+                  await choose_day(1);await page.locator('#instagramPostTab').click()
+                  page.once('dialog',lambda dialog:dialog.accept())
+                  await page.locator('#generate').click()
+                  t=await preview();assert '12/25（金）は定休日' in t and '12/26（土）は\nプリンアラモード' in t and '今日は' not in t,t
+                  ok('定休日から次回営業日への案内を維持')
+                  assert not errors,errors
+                  assert not blocked,blocked
+                  ok('JavaScript例外なし・SNS/予約の実操作なし（天気・予約はモック）')
+                  await browser.close()
+              print(f'{len(passed)}項目 PASS')
+          if __name__=='__main__':asyncio.run(main())
+          '@ | Set-Content -Encoding utf8 "$env:RUNNER_TEMP/post-concierge-windows-test.py"
+          python "$env:RUNNER_TEMP/post-concierge-windows-test.py"
