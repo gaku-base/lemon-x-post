@@ -161,17 +161,30 @@ function updatePostPlatformUi(){
   }
 }
 
+const manualPostDrafts={x:null,instagram:null};
+function showEditedDraftState(){
+  $('generatedAt').textContent='手動編集中／最新の条件を反映するには作り直してください';
+}
 function setPostPlatform(platform){
   const next=platform==='instagram'?'instagram':'x';
   if(activePostPlatform===next){
     updatePostPlatformUi();
     return;
   }
+  if(postTextEdited)manualPostDrafts[activePostPlatform]=$('preview').value;
   activePostPlatform=next;
   localStorage.setItem('postConciergePlatform',next);
   postTextEdited=false;
   updatePostPlatformUi();
-  generatePost({force:true});
+  const saved=manualPostDrafts[next];
+  if(saved!==null){
+    $('preview').value=saved;
+    postTextEdited=true;
+    updatePostCharacterCount();
+    showEditedDraftState();
+  }else{
+    generatePost({force:true});
+  }
 }
 
 document.querySelectorAll('[data-platform]').forEach(button=>{
@@ -192,12 +205,17 @@ document.querySelectorAll('[data-offset]').forEach(button=>button.onclick=()=>{
 });
 
 document.querySelectorAll('input[name="todayTime"]').forEach(radio=>radio.addEventListener('change',generatePost));
-$('generate').onclick=()=>{variant++;generatePost({force:true})};
+$('generate').onclick=()=>{
+  if(postTextEdited&&!window.confirm('手動編集した文章を置き換えて作り直しますか？'))return;
+  manualPostDrafts[activePostPlatform]=null;
+  variant++;
+  generatePost({force:true});
+};
 $('postDate').addEventListener('change',()=>{
   syncDateShortcuts();
   renderMenuDateStatus();
   renderReservations(false);
-  loadWeather(true);
+  loadWeather();
 });
 $('menuDate').addEventListener('change',()=>{
   syncDateShortcuts();
@@ -212,6 +230,7 @@ $('refreshLiveAvailability').onclick=refreshLiveAvailability;
 $('saveLiveRefreshSettings').onclick=saveLiveRefreshSettings;
 $('forgetLiveRefreshToken').onclick=forgetLiveRefreshToken;
 $('selectAvailable').onclick=()=>{
+  reserveSelectionTouched=true;
   selectedReserveDates.clear();
   [0,1,2,3].map(i=>addDays(reservationBaseDate(),i)).forEach(date=>{
     const day=findDay(date);
@@ -221,8 +240,9 @@ $('selectAvailable').onclick=()=>{
 };
 $('preview').addEventListener('input',()=>{
   postTextEdited=true;
+  manualPostDrafts[activePostPlatform]=$('preview').value;
   updatePostCharacterCount();
-  $('generatedAt').textContent='編集中';
+  showEditedDraftState();
 });
 $('copy').onclick=async()=>{
   try{
@@ -254,5 +274,5 @@ updateWeatherDisplay();
 updatePostPlatformUi();
 generatePost();
 initLiveRefreshSettings();
-loadAvailability(true);
+loadAvailability(false);
 loadWeather(true);

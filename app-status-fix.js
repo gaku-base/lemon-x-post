@@ -265,7 +265,7 @@ loadAvailability=async function(resetSelection=false){
   await originalLoadAvailabilityStatusFix(resetSelection);
   if(availability){
     normalizeReservationStatusAvailability(availability);
-    renderReservations(resetSelection);
+    renderReservations(false);
   }
 };
 

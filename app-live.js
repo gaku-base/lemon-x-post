@@ -508,9 +508,8 @@ async function refreshViaGithubFallback(token){
 function applyLiveAvailability(data,source='direct'){
   availability=data;
   availabilityLoading=false;
-  selectedReserveDates.clear();
-  const base=reservationBaseDate();
-  if(isSelectable(findDay(base)))selectedReserveDates.add(base);
+  // Retain explicit date choices; renderReservations prunes choices that are
+  // outside the displayed dates or no longer selectable.
   renderReservations(false);
   const fetched=new Date(data.fetchedAt);
   const safeFetched=Number.isNaN(fetched.getTime())?new Date():fetched;

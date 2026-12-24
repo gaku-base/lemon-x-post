@@ -202,8 +202,15 @@ function renderReservations(resetSelection=false){
   const dates=[0,1,2,3].map(i=>addDays(base,i));
   if(resetSelection){
     selectedReserveDates.clear();
-    const first=findDay(base);
-    if(isSelectable(first))selectedReserveDates.add(base);
+    reserveSelectionTouched=false;
+  }
+  if(reserveSelectionBase!==base&&!reserveSelectionTouched)selectedReserveDates.clear();
+  reserveSelectionBase=base;
+  for(const date of selectedReserveDates){
+    if(!dates.includes(date)||!isSelectable(findDay(date)))selectedReserveDates.delete(date);
+  }
+  if(!reserveSelectionTouched&&selectedReserveDates.size===0&&isSelectable(findDay(base))){
+    selectedReserveDates.add(base);
   }
   const list=$('reserveList');
   list.innerHTML='';
@@ -235,6 +242,7 @@ function renderReservations(resetSelection=false){
     list.appendChild(row);
   });
   list.querySelectorAll('[data-reserve-date]').forEach(input=>input.addEventListener('change',()=>{
+    reserveSelectionTouched=true;
     if(input.checked)selectedReserveDates.add(input.dataset.reserveDate);
     else selectedReserveDates.delete(input.dataset.reserveDate);
     updateTodayOption();
@@ -243,7 +251,8 @@ function renderReservations(resetSelection=false){
   renderMenuDateStatus();
   updateTodayOption();
   updateReserveHeader();
-  updateWeatherDisplay();
+  if(weatherRequestedDate!==weatherTargetDate())loadWeather();
+  else updateWeatherDisplay();
   generatePost();
 }
 
@@ -292,6 +301,9 @@ async function loadAvailability(resetSelection=false){
     if(!res.ok)throw new Error(`HTTP ${res.status}`);
     const data=await res.json();
     if(!data?.ok||!Array.isArray(data.days))throw new Error('取得データが不正です');
+    const savedTime=Date.parse(data.fetchedAt);
+    const existingTime=Date.parse(availability?.fetchedAt);
+    if(availability?.ok&&Number.isFinite(existingTime)&&(!Number.isFinite(savedTime)||existingTime>savedTime))return;
     availability=data;
     $('reserveMessage').textContent='予約状況を読み込みました。午前・午後に分けて判定します。';
     $('reserveMessage').className='note';
@@ -301,9 +313,10 @@ async function loadAvailability(resetSelection=false){
       $('reserveMessage').className='note warning-note';
     }
   }catch(e){
-    availability=null;
-    selectedReserveDates.clear();
-    $('reserveMessage').textContent='予約状況を読み込めませんでした。通信状態を確認して再度お試しください。';
+    if(!availability?.ok)availability=null;
+    $('reserveMessage').textContent=availability?.ok
+      ?'保存済みデータの再読込に失敗しました。現在の取得結果を保持しています。'
+      :'予約状況を読み込めませんでした。通信状態を確認して再度お試しください。';
     $('reserveMessage').className='note error-note';
   }finally{
     availabilityLoading=false;

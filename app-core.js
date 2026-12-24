@@ -1,7 +1,7 @@
-const APP_VERSION='4.11.1';
-const APP_BUILD_DATE='2026-07-17';
+const APP_VERSION='4.11.2';
+const APP_BUILD_DATE='2026-12-24';
 const defaults={bread:{label:'パン・軽食',displayCount:6,items:[['サンド各種',1],['小倉トースト',1],['ハムチーズトースト',1]]},dessert:{label:'デザート',displayCount:6,items:[['プリンアラモード',1],['ベイクドチーズ',1],['ロールケーキ',1]]},ice:{label:'かき氷',displayCount:10,items:[['黒蜜きな粉',1],['ジンジャーココア',1],['クリームソーダ',1],['グリーンラッチー',1],['ピーチカスタード',1],['カフェオレ大福',1],['梅とうぐいす',1]]},other:{label:'その他',displayCount:6,items:[]}};
-let store=load();let activeCat='bread';let variant=0;let inputTimer;let emojiMode='none';let activePostPlatform=localStorage.getItem('postConciergePlatform')==='instagram'?'instagram':'x';let availability=null;let selectedReserveDates=new Set();let availabilityLoading=false;let weatherForecast=null;let weatherLoading=false;
+let store=load();let activeCat='bread';let variant=0;let inputTimer;let emojiMode='none';let activePostPlatform=localStorage.getItem('postConciergePlatform')==='instagram'?'instagram':'x';let availability=null;let selectedReserveDates=new Set();let reserveSelectionTouched=false;let reserveSelectionBase=null;let availabilityLoading=false;let weatherForecast=null;let weatherLoading=false;
 const $=id=>document.getElementById(id);
 function load(){try{const x=JSON.parse(localStorage.getItem('lemonMenuStore'));if(x)return x}catch(e){}return structuredClone(defaults)}
 function save(){localStorage.setItem('lemonMenuStore',JSON.stringify(store))}
@@ -35,8 +35,17 @@ function buildDateAwareOpening(ctx){
   const targetDate=ctx?.effectiveMenuDate||ctx?.selectedMenuDate||postDate;
   const distance=openingDateDistance(postDate,targetDate);
 
-  if(distance<=0)return '本日も営業いたします。';
+  if(distance===0)return '本日も営業いたします。';
   if(distance===1)return '明日も営業いたします。';
 
   return `${formatDate(targetDate,true)}も営業いたします。`;
+}
+
+// Relative to the planned posting date, not the browser's current date.
+function menuTargetLabel(ctx){
+  const target=ctx?.effectiveMenuDate||ctx?.selectedMenuDate||ctx?.postDate||localIso();
+  const distance=openingDateDistance(ctx?.postDate||localIso(),target);
+  if(distance===0)return '本日';
+  if(distance===1)return '明日';
+  return formatDate(target,true);
 }

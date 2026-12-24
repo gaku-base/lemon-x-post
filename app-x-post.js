@@ -270,11 +270,14 @@ function instagramReservationParagraph(){
   return lines.join('\n');
 }
 
-function instagramMenuParagraph(menu){
+function instagramMenuParagraph(menu,ctx){
+  const label=menuTargetLabel(ctx);
+  // A closed day with no known next opening must not promise a menu on that date.
+  const knownDate=!(ctx.menuClosed&&!ctx.nextBusiness);
   if(!menu||menu==='メニューをご用意しております'){
-    return '本日のメニューをご用意しております。';
+    return knownDate?`${label}のメニューをご用意しております。`:'メニューをご用意しております。';
   }
-  return `本日は\n${menu}\nをご用意しております。`;
+  return `${knownDate?label+'は':'メニューは'}\n${menu}\nをご用意しております。`;
 }
 
 function instagramSeasonalLine(){
@@ -309,7 +312,7 @@ function generateInstagramPost(options={}){
   const displayDate=ctx.holidayMode?formatDate(ctx.postDate,true):formatDate(ctx.effectiveMenuDate,true);
   const opening=buildDateAwareOpening(ctx);
   const holidayIntro=buildHolidayIntroduction(ctx);
-  const menu=instagramMenuParagraph(buildMenuLine(selectedMenus()));
+  const menu=instagramMenuParagraph(buildMenuLine(selectedMenus()),ctx);
   const weather=instagramSeasonalLine();
   const reservation=instagramReservationParagraph();
   const limited=$('limitedInfo').value.trim();
