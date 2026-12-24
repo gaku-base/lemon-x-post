@@ -1,5 +1,5 @@
 const SIMPLE_UI_STORAGE_KEY='lemonUiMode';
-const POST_CONCIERGE_UI_VERSION='4.11.5';
+const POST_CONCIERGE_UI_VERSION='4.11.6';
 const POST_CONCIERGE_BUILD_DATE='2026-12-24';
 
 function setUiMode(mode,{save=true}={}){

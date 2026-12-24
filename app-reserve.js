@@ -368,7 +368,31 @@ function reservationComment(day,name){
   return `${prefix}${periodSentence(morning,'午前')}が、${periodSentence(afternoon,'午後')}。`;
 }
 
-function buildReservationLines(){
+// Alternate phrases are derived from the same structured reservation bands.
+// Do not change availability, infer operating hours, or change the actual slots.
+function alternateReservationComment(day,name,variant,platform){
+  if(!variant)return reservationComment(day,name);
+  const short=platform==='x',n=variant-1;
+  const morning=periodAvailability(day,'morning'),afternoon=periodAvailability(day,'afternoon');
+  const choices=short?{
+    full:['満席です','満席となっています'],few:['空きがわずかです','残り枠わずかです'],
+    some:['空きがございます','まだご予約可能です'],plenty:['比較的余裕がございます','ゆったりご案内できます']
+  }:{
+    full:['満席です','満席となっております'],few:['ご案内できるお時間がわずかです','空きが残りわずかとなっております'],
+    some:['まだご予約いただけるお時間がございます','ご案内できるお時間がございます'],
+    plenty:['ご案内できるお時間に比較的余裕がございます','比較的ゆったりご利用いただけます']
+  };
+  const phrase=state=>choices[state.code]?.[n]||'';
+  const a=phrase(morning),b=phrase(afternoon);
+  if(!a&&!b)return '';
+  const lead=name+'は';
+  if(a&&!b)return n===0?lead+'午前の予約枠のみで、'+a+'。':lead+'午前のみのご案内、'+a+'。';
+  if(!a&&b)return n===0?lead+'午後の予約枠のみで、'+b+'。':lead+'午後のみのご案内、'+b+'。';
+  if(morning.code===afternoon.code)return lead+(n===0?'午前も午後も':'午前・午後ともに')+a+'。';
+  if(n===0)return lead+'午前は'+a+'。午後は'+b+'。';
+  return lead+'午前：'+a+'、午後：'+b+'。';
+}
+function buildReservationLines(variant=0,platform='instagram'){
   const postDate=$('postDate').value;
   const showPostDateTime=document.querySelector('input[name="todayTime"]:checked')?.value!=='hide';
   const lines=[];
@@ -376,7 +400,7 @@ function buildReservationLines(){
     const day=findDay(date);
     if(!day||!['available','full'].includes(day.status?.code))return;
     const name=date===postDate?'本日':formatDate(date,true);
-    let text=reservationComment(day,name);
+    let text=alternateReservationComment(day,name,variant,platform);
     if(!text)return;
     if(date===postDate&&showPostDateTime){
       const summaries=slotSummaryByPeriod(day);

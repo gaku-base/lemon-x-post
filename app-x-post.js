@@ -18,7 +18,7 @@ function naturalHolidayIntro(ctx,platform){
 }
 function targetReservationLines(ctx){
   const targetDate=formatDate(ctx.effectiveMenuDate,true);
-  return buildReservationLines().map(line=>line.startsWith(targetDate+'は')?'当日は'+line.slice(targetDate.length+1):line.startsWith(targetDate+'の')?'当日の'+line.slice(targetDate.length+1):line);
+  return buildReservationLines(postWordingVariant[activePostPlatform],activePostPlatform).map(line=>line.startsWith(targetDate+'は')?'当日は'+line.slice(targetDate.length+1):line.startsWith(targetDate+'の')?'当日の'+line.slice(targetDate.length+1):line);
 }
 
 
@@ -97,23 +97,38 @@ function learnedWeatherLine(ctx,forX){
   const mode=$('weatherMode').value;
   if(mode==='none'||ctx.holidayMode)return '';
   if(mode==='auto'&&(!weatherForecast||weatherForecast.date!==weatherTargetDate()))return '';
-  const label=menuTargetLabel(ctx);
-  const prefix=forX?(label==='本日'?'今日は':label==='明日'?'明日は':'日中は'):'';
+  const platform=forX?'x':'instagram',label=menuTargetLabel(ctx);
+  const prefix=forX?(label==='本日'?'今日は':label==='明日'?'明日は':''):'';
   let kind=mode==='auto'?weatherKind(weatherForecast):mode;
-  if(mode==='auto'&&forX&&!['rain','veryhot','hot'].includes(kind))return '';
-  const lines={
-    rain:toneSentence(prefix+'雨の予報ですね',styleEmoji('☂️','normal','weatherRain'))+'\nお足元にお気を付け下さいね。',
-    sunny:toneSentence(prefix+'穏やかなお天気になりそうですね',styleEmoji('☀️','normal','weatherSun')),
-    cloudy:prefix+'曇り空の予報ですね。',
-    cool:prefix+'過ごしやすいお天気になりそうですね。',
-    hot:prefix+'気温が上がりそうですね。',
-    veryhot:prefix+'厳しい暑さの予報です。'
+  if(mode==='auto'&&[71,73,75,77,85,86].includes(weatherForecast.weatherCode))kind='snow';
+  if(mode==='auto'&&[95,96,99].includes(weatherForecast.weatherCode))kind='thunder';
+  if(mode==='auto'&&[45,48].includes(weatherForecast.weatherCode))kind='fog';
+  const words={
+    rain:forX?['雨の予報です','雨模様になりそうですね','雨が降る予報ですね']:['雨の予報ですね','雨模様になりそうですね','雨が降る予報です'],
+    sunny:['穏やかなお天気になりそうですね','晴れの予報ですね','お天気が良さそうですね'],
+    cloudy:['曇り空の予報ですね','雲が多めのお天気になりそうですね','曇りがちの予報です'],
+    cool:['過ごしやすいお天気になりそうですね','少し涼しくなりそうですね','気温は控えめの予報ですね'],
+    hot:['気温が上がりそうですね','暑くなる予報ですね','気温が高くなりそうですね'],
+    veryhot:['厳しい暑さの予報です','かなり暑い一日になりそうですね','暑さが厳しくなる予報です'],
+    fog:['霧の予報です','霧が出る予報ですね','霧がかかりそうですね'],
+    snow:['雪の予報です','雪が降る予報ですね','雪にお気を付け下さい'],
+    thunder:['雷雨の予報です','雷を伴う雨の予報ですね','雷雨にお気を付け下さい']
   };
-  if(mode==='auto'&&[71,73,75,77,85,86].includes(weatherForecast.weatherCode))
-    return prefix+'雪の予報です。お気を付け下さいね。';
-  if(mode==='auto'&&[95,96,99].includes(weatherForecast.weatherCode))
-    return prefix+'雷雨の予報です。お気を付け下さいね。';
-  return lines[kind]||'';
+  let phrase=wording(platform,words[kind]||[kind+'の予報です']);
+  // Don't call a midwinter forecast "comfortable" or invent warmth.
+  // All temperature variants retain the same numerical forecast.
+  if(mode==='auto'&&kind==='cool'&&Number.isFinite(weatherForecast.maxTemp)){
+    const max=Math.round(weatherForecast.maxTemp);
+    phrase=wording(platform,[`最高気温は${max}℃の予報です`,`日中は最高${max}℃の予報ですね`,`最高${max}℃まで上がる予報ですね`]);
+  }
+  const em=kind==='rain'?styleEmoji('☂️','normal','weatherRain'):kind==='sunny'?styleEmoji('☀️','normal','weatherSun'):'';
+  const safety=!forX&&['rain','snow','thunder'].includes(kind)?'\n'+wording(platform,['お足元にお気を付け下さいね。','ご来店の際は、どうぞお気を付け下さいませ。','お越しの際はお気を付けて。']):'';
+  return toneSentence(prefix+phrase,em)+safety;
+}
+function presetWording(p,platform){
+  if(!p)return '';
+  const short=platform==='x';
+  return wording(platform,[short?p.short:p.description,...(short?p.shortAlternatives||[]:p.descriptionAlternatives||[])]);
 }
 function compactLearnedReservation(text){
   const [first,...rest]=String(text||'').split('\n');
@@ -127,7 +142,7 @@ function learnedXPostParts(ctx,groups,limited,reservationLines){
   const unknown=!hasKnownMenuDate(ctx);
   const menu=unknown||!groups.length?'':groups.map(g=>g.key==='ice'?'かき氷（'+g.items.join('、')+'）':g.items.join('、')).join('、');
   const menuLine=menu?((label==='本日'?'本日の':label==='明日'?'明日の':'') + wording('x',['ご用意予定','ご用意予定のメニュー','メニューのご用意予定'])+styleEmoji('❣️','key','xMenu')+'\n'+menu):'';
-  const description=unknown?'':selectedMenuPresets().map(p=>p.short).join('\n');
+  const description=unknown?'':selectedMenuPresets().map(p=>presetWording(p,'x')).join('\n');
   const quantity=limited; // User-entered facts must not be cropped or reworded.
   const compact=reservationLines.map(compactLearnedReservation);
   const brief=compact.map(line=>line.split('\n')[0]);
@@ -135,6 +150,7 @@ function learnedXPostParts(ctx,groups,limited,reservationLines){
   const closing=ctx.holidayMode?'':learnedClosingLine('x',wording('x',['よろしくお願いします','ご来店お待ちしております','よろしくお願いいたします']),styleEmoji('🍋','normal','closing'),true);
   const variants=[
     {parts:[date,...intro,menuLine,quantity,compact.join('\n'),description,weather,closing],shortened:false},
+    {parts:[date,...intro,menuLine,quantity,compact.join('\n'),description,weather],shortened:true},
     {parts:[date,...intro,menuLine,quantity,compact.join('\n'),weather,closing],shortened:false},
     {parts:[date,...intro,menuLine,quantity,compact.join('\n'),weather],shortened:true},
     {parts:[date,...intro,menuLine,quantity,compact.join('\n')],shortened:true},
@@ -170,8 +186,9 @@ function instagramHashtags(groups){
 function instagramMenuSections(groups,ctx){
   if(!hasKnownMenuDate(ctx)||!groups.length)return '';
   const blocks=groups.map(g=>{
-    const heading=[styleEmoji(g.emoji,'key',g.key),g.title].filter(Boolean).join(' ');
-    return heading+'\n'+g.items.map(name=>{const p=presetForName(name);return '・'+name+(p?'\n　'+p.description:'')}).join('\n');
+    const titles={bread:['パンメニュー','パン・軽食','パンのメニュー'],dessert:['デザート','喫茶のデザート','デザートメニュー'],ice:['かき氷','かき氷メニュー','かき氷のご案内'],other:['その他・限定メニュー','その他のご案内','その他のメニュー']};
+    const heading=[styleEmoji(g.emoji,'key',g.key),wording('instagram',titles[g.key]||[g.title])].filter(Boolean).join(' ');
+    return heading+'\n'+g.items.map(name=>{const p=presetForName(name);return '・'+name+(p?'\n　'+presetWording(p,'instagram'):'')}).join('\n');
   });
   return wording('instagram',['ご用意予定のメニューです。','こちらのメニューをご用意予定です。','ご用意を予定しているメニューはこちらです。'])+'\n\n'+blocks.join('\n\n');
 }
@@ -187,7 +204,7 @@ function generateInstagramPost(options={}){
   const limited=$('limitedInfo').value.trim();
   const menu=instagramMenuSections(groups,ctx);
   const reservationHeading=styleEmoji('📞','key','reserveHeading')+' ご予約状況';
-  const note=styleEmoji('👉','key','reserveNote')+'ご予約方法や営業日はホームページ・LINEをご参考下さいね。';
+  const note=styleEmoji('👉','key','reserveNote')+wording('instagram',['ご予約方法や営業日はホームページ・LINEをご参考下さいね。','営業日・ご予約の詳しい内容はホームページやLINEにてご確認下さいませ。','ホームページ・LINEで営業日やご予約方法をご確認いただけます。']);
   const closing=ctx.holidayMode?(ctx.nextBusiness?wording('instagram',['次回のご利用をお待ちしております。','次回営業日もご利用お待ちしております。','またのご来店をお待ちしております。']):''):
     wording('instagram',['おひとり様でも、ご家族やお友達とでも。','お友達とのおしゃべりにも、ちょっとひと息にも。','おひとり様時間にも、ご家族と過ごすひとときにも。'])+'\nゆっくり喫茶時間をお楽しみ下さいませ'+styleEmoji('☕️','key','visit')+'\n'+learnedClosingLine('instagram',wording('instagram',['ご利用をお待ちしております','皆様のご利用をお待ちしております','ご来店お待ちしております']),styleEmoji('🍋','key','closing'),false);
   const parts=[

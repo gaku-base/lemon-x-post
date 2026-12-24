@@ -40,10 +40,10 @@ function readToneEmoji(line){
 function toneRole(line){
   const b=toneTextBase(line);
   if(/^(?:(本日|明日|\d+\/\d+（[日月火水木金土]）)の)?(?:ご用意予定|ご用意予定のメニュー|メニューのご用意予定)$/.test(b))return 'xMenu';
-  const fixed={'パンメニュー':'bread','デザート':'dessert','かき氷':'ice','その他・限定メニュー':'other','ご予約状況':'reserveHeading','ご予約方法や営業日はホームページ・LINEをご参考下さいね':'reserveNote','ゆっくり喫茶時間をお楽しみ下さいませ':'visit'};
+  const fixed={'パンメニュー':'bread','パン・軽食':'bread','パンのメニュー':'bread','デザート':'dessert','喫茶のデザート':'dessert','デザートメニュー':'dessert','かき氷':'ice','かき氷メニュー':'ice','かき氷のご案内':'ice','その他・限定メニュー':'other','その他のご案内':'other','その他のメニュー':'other','ご予約状況':'reserveHeading','ご予約方法や営業日はホームページ・LINEをご参考下さいね':'reserveNote','営業日・ご予約の詳しい内容はホームページやLINEにてご確認下さいませ':'reserveNote','ホームページ・LINEで営業日やご予約方法をご確認いただけます':'reserveNote','ゆっくり喫茶時間をお楽しみ下さいませ':'visit'};
   if(fixed[b])return fixed[b];
-  if(/^((今日|明日|日中|\d+\/\d+（[日月火水木金土]）)は)?雨の予報ですね(?:お足元にお気を付け下さいね)?$/.test(b))return 'weatherRain';
-  if(/^((今日|明日|日中|\d+\/\d+（[日月火水木金土]）)は)?穏やかなお天気になりそうですね$/.test(b))return 'weatherSun';
+  if(/^((今日|明日|日中|\d+\/\d+（[日月火水木金土]）)は)?(?:雨の予報ですね|雨の予報です|雨模様になりそうですね|雨が降る予報ですね|雨が降る予報です)(?:お足元にお気を付け下さいね)?$/.test(b))return 'weatherRain';
+  if(/^((今日|明日|日中|\d+\/\d+（[日月火水木金土]）)は)?(?:穏やかなお天気になりそうですね|晴れの予報ですね|お天気が良さそうですね)$/.test(b))return 'weatherSun';
   if(STYLE_CLOSINGS.includes(b))return 'closing';
   if(STYLE_GREETINGS.includes(b))return 'greeting';
   return null;
