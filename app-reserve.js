@@ -251,8 +251,6 @@ function renderReservations(resetSelection=false){
   renderMenuDateStatus();
   updateTodayOption();
   updateReserveHeader();
-  if(weatherRequestedDate!==weatherTargetDate())loadWeather();
-  else updateWeatherDisplay();
   generatePost();
 }
 
@@ -479,7 +477,6 @@ function generatePost(options={}){
   const displayDate=ctx.holidayMode?formatDate(ctx.postDate):formatDate(ctx.effectiveMenuDate);
   const menu=buildMenuLine(selectedMenus());
   const opening=buildDateAwareOpening(ctx);
-  const weather=applyEmoji(buildWeatherText(),'weather');
   const limited=$('limitedInfo').value.trim();
   const reservationLines=buildReservationLines().map(text=>applyEmoji(text,'reserve'));
   const closing=buildClosing(ctx);
@@ -488,7 +485,6 @@ function generatePost(options={}){
   if(holidayIntro.length)parts.push('',...holidayIntro);
   else if(opening)parts.push('',opening);
   parts.push('',menu);
-  if(weather)parts.push('',weather);
   if(reservationLines.length)parts.push('',...reservationLines);
   if(limited)parts.push('',limited);
   parts.push('','最新状況は予約ページよりご確認ください。',closing);

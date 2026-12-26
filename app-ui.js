@@ -146,7 +146,7 @@ function updatePostPlatformUi(){
 
   if($('platformDescription')){
     $('platformDescription').textContent=instagram
-      ?'Instagramは季節の挨拶・メニュー分類・ご予約案内・タグ5個。作り直すと別の言い回しに切り替わります。'
+      ?'Instagramはメニュー分類・ご予約案内・タグ5個。作り直すと別の言い回しに切り替わります。'
       :'Xはメニュー・空席・数量を優先した短いお知らせ。作り直すと別の言い回しに切り替わります。';
   }
   document.querySelectorAll('[data-emoji]').forEach(button=>button.classList.toggle('active',button.dataset.emoji===emojiMode));
@@ -221,15 +221,12 @@ $('postDate').addEventListener('change',()=>{
   syncDateShortcuts();
   renderMenuDateStatus();
   renderReservations(false);
-  loadWeather();
 });
 $('menuDate').addEventListener('change',()=>{
   syncDateShortcuts();
   renderMenuDateStatus();
   renderReservations(true);
 });
-$('weatherMode').addEventListener('change',()=>{updateWeatherDisplay();generatePost()});
-$('reloadWeather').onclick=()=>loadWeather(true);
 ['customMenu','limitedInfo'].forEach(id=>$(id).addEventListener('input',realtime));
 $('reloadAvailability').onclick=()=>loadAvailability(false);
 $('refreshLiveAvailability').onclick=refreshLiveAvailability;
@@ -281,10 +278,9 @@ renderMenus();
 initMenuPresetPanel();
 syncDateShortcuts();
 renderMenuDateStatus();
-updateWeatherDisplay();
 updatePostPlatformUi();
 initTonePanel();
 generatePost();
 initLiveRefreshSettings();
 loadAvailability(false);
-loadWeather(true);
+

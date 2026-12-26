@@ -9,18 +9,18 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./assets/post-concierge-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/post-concierge-icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./assets/post-concierge-icon-512.png">
-<link rel="stylesheet" href="styles-base.css?v=4119">
-<link rel="stylesheet" href="styles-manage.css?v=4119">
-<link rel="stylesheet" href="styles-live.css?v=4119">
-<link rel="stylesheet" href="styles-simple.css?v=4119">
-<link rel="stylesheet" href="styles-check.css?v=4119">
-<link rel="stylesheet" href="styles-status-fix.css?v=4119">
+<link rel="stylesheet" href="styles-base.css?v=4121">
+<link rel="stylesheet" href="styles-manage.css?v=4121">
+<link rel="stylesheet" href="styles-live.css?v=4121">
+<link rel="stylesheet" href="styles-simple.css?v=4121">
+<link rel="stylesheet" href="styles-check.css?v=4121">
+<link rel="stylesheet" href="styles-status-fix.css?v=4121">
 </head>
 <body class="simple-mode">
 <main class="app">
 <section class="hero compact-hero">
   <div class="hero-brand" role="img" aria-label="レモン apps POST CONCIERGE ロゴ">
-    <span class="version-badge hero-version-chip" id="appVersion">v4.11.9</span>
+    <span class="version-badge hero-version-chip" id="appVersion">v4.12.1</span>
   </div>
 </section>
 
@@ -36,7 +36,7 @@
 </section>
 
 <section class="card basic-card">
-  <div class="card-title"><span class="step">1</span><span>日付と天気</span></div>
+  <div class="card-title"><span class="step">1</span><span>日付</span></div>
   <label class="quick-label">どの日のメニューを案内しますか？</label>
   <div class="date-shortcuts" id="dateShortcuts">
     <button class="date-shortcut" data-offset="0">今日</button>
@@ -45,66 +45,45 @@
     <button class="date-shortcut" data-offset="3">3日後</button>
   </div>
   <div class="menu-date-status loading" id="menuDateStatus"><strong>営業日を確認中です</strong><span>予約状況から営業日を判定します。</span></div>
-  <div class="weather-box simple-weather">
-    <div class="weather-head"><div><strong id="weatherTitle">津市の天気を取得中です</strong><div class="weather-detail" id="weatherDetail"></div></div><span class="weather-pill loading" id="weatherBadge">取得中</span></div>
-  </div>
   <details class="section-details" data-section="basic">
-    <summary><span>詳細設定</span><small>日付・天気を細かく指定</small></summary>
+    <summary><span>詳細設定</span><small>投稿日・対象日を指定</small></summary>
     <div class="section-details-body">
       <div class="grid">
         <div><label class="small">投稿日</label><input type="date" id="postDate"></div>
         <div><label class="small">メニュー対象日</label><input type="date" id="menuDate"></div>
       </div>
-      <div>
-        <label class="small">天気の使用方法</label>
-        <select id="weatherMode">
-          <option value="auto">津市の天気を自動使用</option><option value="sunny">晴れ</option><option value="hot">暑い・晴れ</option><option value="veryhot">猛暑</option><option value="rain">雨</option><option value="cloudy">くもり</option><option value="cool">少し涼しい</option><option value="none">天気文を入れない</option>
-        </select>
-      </div>
-      <button class="btn-secondary btn-small" id="reloadWeather">メニュー対象日の天気を再取得</button>
-      <div class="weather-source">天気データ：Open-Meteo（津市中心部）</div>
     </div>
   </details>
 </section>
 
 <section class="card menu-card">
   <div class="card-title"><span class="step">2</span><span>メニュー</span></div>
-  <p class="simple-instruction">掲載するメニュー名を選択し、詳しく紹介したいときだけ右の「説明」にチェック。</p><div class="btn-row"><span id="syncBadge" class="note">端末内保存</span><button class="btn-secondary btn-small" id="openSyncSettings" type="button">同期設定</button></div>
+  <p class="simple-instruction">投稿したいメニュー名をタップして選択してください。</p>
   <div id="menuArea"></div>
   <details class="preset-menu-details" open>
     <summary>その他の登録メニュー</summary>
-    <p class="note">通常一覧にない登録メニューです。名前だけ、または説明付きで選べます。</p>
+    <p class="note">通常一覧にない登録メニューです。</p>
     <div id="menuPresetArea" class="menu-preset-grid"></div>
   </details>
-      <details id="syncAssetEditor" class="section-details">
-        <summary><span>メニュー名・紹介文を登録・編集</span><small>次回以降の投稿でも使えます</small></summary>
-        <div class="section-details-body">
-          <label class="small" for="syncMenuSelect">登録・編集するメニュー</label><select id="syncMenuSelect"></select>
-          <div id="syncNewFields" hidden>
-            <label class="small" for="syncNewCat">分類</label><select id="syncNewCat"></select>
-            <label class="small" for="syncNewName">メニュー名</label><input id="syncNewName" type="text" maxlength="120" placeholder="例：季節のタルト">
-          </div>
-          <label class="small" for="syncShort">X用の短い紹介文</label><textarea id="syncShort" rows="2" maxlength="200"></textarea>
-          <label class="small" for="syncDescription">Instagram用の紹介文</label><textarea id="syncDescription" rows="4" maxlength="1200"></textarea>
-          <p id="syncAssetStatus" class="note" role="status" aria-live="polite"></p><button class="btn-secondary" type="button" id="syncSaveAsset">メニュー名・紹介文を保存</button><button class="btn-secondary btn-small" type="button" id="syncCancelAsset">未保存の編集を戻す</button>
-        </div>
-      </details>
+  <details id="syncAssetEditor" class="section-details">
+    <summary><span>＋ メニューを追加</span><small>名前だけで登録</small></summary>
+    <div class="section-details-body">
+      <div class="menu-add-fields">
+        <div><label class="small" for="syncNewCat">分類</label><select id="syncNewCat"></select></div>
+        <div><label class="small" for="syncNewName">メニュー名</label><input id="syncNewName" type="text" maxlength="120" placeholder="例：季節のタルト"></div>
+      </div>
+      <p id="syncAssetStatus" class="note" role="status" aria-live="polite"></p>
+      <button class="btn-primary" type="button" id="syncSaveAsset">メニューを追加</button>
+      <button class="btn-secondary btn-small" type="button" id="syncCancelAsset">入力を戻す</button>
+    </div>
+  </details>
   <details class="section-details" data-section="menu">
     <summary><span>詳細設定</span><small>限定メニュー・売り切れ情報・メニュー管理</small></summary>
     <div class="section-details-body">
       <div><label class="small">その他・限定メニュー</label><input id="customMenu" type="text" placeholder="例：梅とうぐいす、季節のタルト"></div>
       <div><label class="small">数量や売り切れ情報</label><input id="limitedInfo" type="text" placeholder="例：ピーチは僅かなご用意です"></div>
       <button type="button" class="btn-secondary" id="openMenuManager">メニューの追加・並べ替え</button>
-      <details class="section-details" id="syncSettings">
-        <summary><span>端末間同期</span><small>Googleアカウントで非公開同期</small></summary>
-        <div class="section-details-body">
-          <p class="note">メニュー名、紹介文、文体設定を同期します。以前の写真データは削除しませんが、新たに写真は登録・取得・送信しません。投稿文・予約情報・GitHubトークンは送信しません。</p>
-          <p id="syncDeviceStats" class="note"></p><p id="syncMigrationStats" class="note"></p><p id="syncStatus" role="status" aria-live="polite">未接続（端末内で保存）</p>
-          <div class="btn-row"><button class="btn-secondary" type="button" id="syncConnect">Googleで接続</button><button class="btn-secondary" type="button" id="syncNow" disabled>今すぐ同期</button><button class="btn-secondary" type="button" id="syncDisconnect" hidden>同期を停止</button></div>
-          <div id="syncConflict" hidden><p id="syncConflictItems" class="note"></p><p class="note">競合した項目だけ選択した端末を優先します。その他の編集は統合されます。</p><button type="button" class="btn-secondary" id="syncPreferLocal">この端末を優先</button><button type="button" class="btn-secondary" id="syncPreferCloud">クラウドを優先</button></div>
-          <button class="btn-secondary" type="button" id="syncExport">メニュー・紹介文のバックアップ</button>
-        </div>
-      </details>
+
     </div>
   </details>
 </section>
@@ -173,7 +152,7 @@
     <div class="tone-settings-body">
       <label class="radio-label"><input type="checkbox" id="toneToggle" checked> 文体を自動学習する</label>
       <p id="toneMessage" role="status" aria-live="polite"></p>
-      <p class="note">学ぶのは挨拶・締め・絵文字・改行だけ。日付、メニュー、空き状況、数量、投稿全文は保存しません。同期未接続時は、この端末・ブラウザー内だけで学習します。接続時は文体設定も共有します。</p>
+      <p class="note">学ぶのは挨拶・締め・絵文字・改行だけ。日付、メニュー、空き状況、数量、投稿全文は保存しません。この端末・ブラウザー内だけで学習します。</p>
       <label class="small" for="toneImportText">SNSで修正した最終文（任意）</label>
       <textarea id="toneImportText" rows="3" placeholder="投稿した文章を貼り付け" maxlength="15000"></textarea>
       <div class="tone-controls"><button class="btn-secondary btn-small" type="button" id="toneImportButton">最終文から学習</button><button class="btn-secondary btn-small" type="button" id="toneReset">学習を初期化</button></div>
@@ -183,13 +162,9 @@
   <label class="post-editor-label" for="preview"><span>投稿文を編集</span><small>タップして直接修正できます</small></label>
   <textarea class="preview post-editor" id="preview" aria-describedby="charCount" spellcheck="true"></textarea>
   <div class="meta"><span class="char-counter" id="charCount" aria-live="polite">Xカウント 0 / 270（最大270）</span><span id="generatedAt"></span></div>
-  <section id="menuPresetAssets" class="menu-preset-assets" hidden>
-    <h3>説明を付けるメニュー</h3>
-    <div id="menuPresetAssetList"></div>
-  </section>
   <div class="actions"><button class="btn-copy" id="copy">文章をコピー</button><button class="btn-x" id="openX">Xを開く</button></div>
 </section>
-<footer class="app-footer">レモン apps｜ポストコンシェルジュ <span id="appVersionFooter">v4.11.9</span></footer>
+<footer class="app-footer">レモン apps｜ポストコンシェルジュ <span id="appVersionFooter">v4.12.1</span></footer>
 </main>
 <div class="modal" id="modal"><section class="sheet"><div class="sheet-head"><h2>メニュー管理</h2><button class="close" id="closeModal">×</button></div><div class="tabs" id="tabs"></div><div class="helper">メニューをタップすると表示／非表示が切り替わります。長押しして移動すると並べ替え、左へスワイプすると削除ボタンが出ます。</div><div class="manage-controls"><div><label class="small">投稿画面に表示する数</label><input class="count" id="displayCount" type="number" min="1" max="30"></div></div><div class="add-row"><input id="newMenu" type="text" placeholder="新しいメニュー名"><button class="add-btn" id="addMenu">追加</button></div><div class="menu-list" id="menuList"></div></section></div>
 
@@ -222,19 +197,16 @@
   </div>
 </div>
 <script src="vendor/twitter-text-3.1.0.min.js?v=310"></script>
-<script src="app-core.js?v=4119"></script>
-<script src="app-weather.js?v=4119"></script>
-<script src="app-reserve.js?v=4119"></script>
-<script src="app-live.js?v=4119"></script>
-<script src="app-status-fix.js?v=4119"></script>
-<script src="app-menu-presets.js?v=4119"></script>
-<script src="app-style-learning.js?v=4119"></script>
-<script src="app-x-post.js?v=4119"></script>
-<script src="app-ui.js?v=4119"></script>
-<script src="app-simple.js?v=4119"></script>
-<script src="app-check.js?v=4119"></script>
-<script src="app-sync-core.js?v=4119"></script>
-<script src="app-sync-cloud.js?v=4119"></script>
-<script src="app-sync.js?v=4119"></script>
+<script src="app-core.js?v=4121"></script>
+<script src="app-reserve.js?v=4121"></script>
+<script src="app-live.js?v=4121"></script>
+<script src="app-status-fix.js?v=4121"></script>
+<script src="app-menu-presets.js?v=4121"></script>
+<script src="app-style-learning.js?v=4121"></script>
+<script src="app-x-post.js?v=4121"></script>
+<script src="app-ui.js?v=4121"></script>
+<script src="app-simple.js?v=4121"></script>
+<script src="app-check.js?v=4121"></script>
+<script src="app-sync.js?v=4121"></script>
 </body>
 </html>
