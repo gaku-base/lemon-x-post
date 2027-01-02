@@ -1,7 +1,7 @@
 {
   "ok": true,
   "stage": "weekly-column-extraction-v4-fast",
-  "fetchedAt": "2027-01-02T02:21:31.901Z",
+  "fetchedAt": "2027-01-02T11:00:15.290Z",
   "sourceUrl": "https://airrsv.net/lemonnoki/calendar",
   "startDate": "2027-01-02",
   "daysRequested": 4,
@@ -97,7 +97,7 @@
       "status": {
         "code": "available",
         "label": "空きあり",
-        "reason": "4件の選択可能な空き枠があります。"
+        "reason": "3件の選択可能な空き枠があります。"
       },
       "slots": [
         {
@@ -209,10 +209,10 @@
           "start": "13:15",
           "end": "14:30",
           "durationMinutes": 75,
-          "remaining": 1,
-          "full": false,
-          "clickable": true,
-          "text": "仮 13:15 75分 残1",
+          "remaining": 0,
+          "full": true,
+          "clickable": false,
+          "text": "満 仮 13:15 75分 残0",
           "className": "dataListItem js-lane is-label01",
           "anchorClassName": "dataLinkBox js-dataLinkBox",
           "href": "https://airrsv.net/lemonnoki/calendar",
@@ -278,27 +278,6 @@
           "full": false,
           "clickable": true,
           "text": "仮 15:15 60分 残3",
-          "className": "dataListItem js-lane is-label01",
-          "anchorClassName": "dataLinkBox js-dataLinkBox",
-          "href": "https://airrsv.net/lemonnoki/calendar",
-          "pointerEvents": "auto",
-          "backgroundColor": "rgb(222, 243, 251)",
-          "color": "rgb(85, 85, 85)",
-          "parentClasses": [
-            "dataList",
-            "cellListItem",
-            "cellList is-data",
-            "cellListWrap js-selectMenu"
-          ]
-        },
-        {
-          "start": "13:15",
-          "end": "14:30",
-          "durationMinutes": 75,
-          "remaining": 1,
-          "full": false,
-          "clickable": true,
-          "text": "仮 13:15 75分 残1",
           "className": "dataListItem js-lane is-label01",
           "anchorClassName": "dataLinkBox js-dataLinkBox",
           "href": "https://airrsv.net/lemonnoki/calendar",
